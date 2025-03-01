@@ -1,0 +1,29 @@
+server:
+  port: ${SERVER_PORT}
+
+spring:
+  application:
+    name: e-document
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: ${DB_DRIVER_CLASS_NAME}
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: public
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+  liquibase:
+    change-log: classpath:/db/changelog/master.yaml
+    enabled: false
+verigram:
+  api:
+    url: ${API_URL}
+    key: ${API_KEY}
+    secret: ${API_SECRET}
