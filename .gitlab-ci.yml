@@ -47,5 +47,5 @@
      - ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p $SSH_SERVER_PORT $SERVER_USER@$SERVER_HOST 'echo "SSH connection successful"'
    script:
      - docker login -u $NEXUS_USER -p $NEXUS_PASSWORD $NEXUS_REGISTRY
-     - docker --context remote compose up edocument -d --pull "always" --force-recreate
+     - docker --context remote compose up $NEXUS_IMAGE -d --pull "always" --force-recreate
 
