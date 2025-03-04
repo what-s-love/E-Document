@@ -1,5 +1,5 @@
 services:
-  edocument:
+  e-document:
     image: $NEXUS_REGISTRY/repository/$NEXUS_IMAGE:$VERSION
     container_name: e-document
     ports:
