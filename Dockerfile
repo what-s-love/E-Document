@@ -4,6 +4,7 @@ RUN yum update -y && yum install -y tar gzip
 
 COPY .mvn/ .mvn
 COPY mvnw pom.xml ./
+RUN chmod +x ./mvnw
 #COPY .env /opt/app/.env
 RUN ./mvnw dependency:go-offline
 COPY ./src ./src
