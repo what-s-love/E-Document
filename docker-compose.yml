@@ -8,8 +8,8 @@ services:
     volumes:
       - /data
       - /var/log/app
-    env_file:
-      - .env
+#    env_file:
+#      - .env
     depends_on:
       - db
 
