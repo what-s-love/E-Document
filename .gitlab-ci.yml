@@ -18,7 +18,7 @@
      - dev
    script:
      - ls -la
-     - docker build -t $NEXUS_REGISTRY/$NEXUS_IMAGE:$VERSION .
+     - docker build -t $NEXUS_REGISTRY/repository/$NEXUS_IMAGE:$VERSION .
      - docker push $NEXUS_REGISTRY/repository/NEXUS_IMAGE:$VERSION
 
 
