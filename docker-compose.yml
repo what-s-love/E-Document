@@ -1,6 +1,6 @@
 services:
   edocument:
-    image: ${CI_REGISTRY_IMAGE}/e-document:${VERSION}
+    image: ${NEXUS_IMAGE}:${VERSION}
     container_name: e-document
     ports:
       - ${APP_PORTS}
