@@ -14,7 +14,7 @@ ARG APPLICATION_PROPERTIES=./src/main/resources/application.properties
 
 RUN ./mvnw dependency:go-offline
 COPY ./src ./src
-COPY ${APPLICATION_PROPERTIES} /opt//app/application.properties
+COPY ${APPLICATION_PROPERTIES} /opt/app/application.properties
 
 RUN cat src/main/resources/application.yaml
 
