@@ -3,7 +3,7 @@ services:
     image: ${CI_REGISTRY_IMAGE}/edocument:${VERSION}
     container_name: edocument
     ports:
-      - "8081:8081"
+      - ${APP_PORTS}
     restart: always
     volumes:
       - /data
