@@ -1,7 +1,7 @@
 services:
   edocument:
-    image: ${CI_REGISTRY_IMAGE}/edocument:${VERSION}
-    container_name: edocument
+    image: ${CI_REGISTRY_IMAGE}/e-document:${VERSION}
+    container_name: e-document
     ports:
       - ${APP_PORTS}
     restart: always
