@@ -11,6 +11,10 @@ RUN echo "$APP_YML" > .env
 
 RUN ./mvnw dependency:go-offline
 COPY ./src ./src
+
+RUN cat src/main/resources/application.yaml
+
+
 RUN ./mvnw test
 RUN ./mvnw clean install
 
