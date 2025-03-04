@@ -11,7 +11,7 @@
    image: docker:stable
    before_script:
      - until docker info; do sleep 1; done
-     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+     - docker login -u $DOCKER_CI_REGISTRY_USER -p $DOCKER_CI_REGISTRY_PASSWORD $DOCKER_CI_REGISTRY
    tags:
      - biometrics_runner
    only:
@@ -21,9 +21,9 @@
      - >
        docker build
        --build-arg VERSION=$VERSION
-       --tag $CI_REGISTRY_IMAGE/edocument:$VERSION
+       --tag $DOCKER_CI_REGISTRY_IMAGE/edocument:$VERSION
        .
-     - docker push $CI_REGISTRY_IMAGE/edocument:$VERSION
+     - docker push $DOCKER_CI_REGISTRY_IMAGE/edocument:$VERSION
 
 
  
