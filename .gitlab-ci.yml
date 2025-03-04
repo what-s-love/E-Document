@@ -21,9 +21,9 @@
      - >
        docker build
        --build-arg VERSION=$VERSION
-       --tag $DOCKER_CI_REGISTRY_IMAGE/edocument:$VERSION
+       --tag $DOCKER_CI_REGISTRY_IMAGE/e-document:$VERSION
        .
-     - docker push $DOCKER_CI_REGISTRY_IMAGE/edocument:$VERSION
+     - docker push $DOCKER_CI_REGISTRY_IMAGE/e-document:$VERSION
 
 
  
