@@ -17,5 +17,5 @@ RUN ./mvnw clean install
 FROM amazoncorretto:21
 WORKDIR /opt/app
 COPY --from=builder /opt/app/target/*.jar /opt/app/*.jar
-EXPOSE ${SERVER_PORT}
+EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/opt/app/*.jar"]
