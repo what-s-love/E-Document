@@ -18,5 +18,5 @@ FROM amazoncorretto:21
 
 WORKDIR /opt/app
 COPY --from=builder /opt/app/target/*.jar /opt/app/*.jar
-EXPOSE 8080
+#EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/opt/app/*.jar"]
