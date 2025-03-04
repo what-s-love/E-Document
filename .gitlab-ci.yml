@@ -34,7 +34,10 @@
      - biometrics_runner
    only:
      - dev
-   when: manual
+#   when: manual
+   needs:
+     - build-backend-image
+
    before_script:
      - apk add docker-cli-compose openssh-client
      - eval $(ssh-agent -s)
