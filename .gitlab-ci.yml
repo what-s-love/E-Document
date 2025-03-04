@@ -11,7 +11,7 @@
    image: docker:stable
    before_script:
      - until docker info; do sleep 1; done
-     - docker login -u $DOCKER_CI_REGISTRY_USER -p $DOCKER_CI_REGISTRY_PASSWORD $DOCKER_CI_REGISTRY
+     - docker login -u $DOCKER_CI_REGISTRY_USER -p $DOCKER_CI_REGISTRY_PASSWORD $_DOCKER_CI_REGISTRY
    tags:
      - biometrics_runner
    only:
@@ -50,6 +50,6 @@
      - docker context create remote --description "remote ssh" --docker "host=ssh://${SERVER_USER}@${SERVER_HOST}"
      - ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null $SERVER_USER@$SERVER_HOST 'echo "SSH connection successful"'
    script:
-     - docker login -u $DOCKER_CI_REGISTRY_USER -p $DOCKER_CI_REGISTRY_PASSWORD $DOCKER_CI_REGISTRY
+     - docker login -u $DOCKER_CI_REGISTRY_USER -p $DOCKER_CI_REGISTRY_PASSWORD $_DOCKER_CI_REGISTRY
      - docker --context remote compose up edocument -d --pull "always" --force-recreate
 
