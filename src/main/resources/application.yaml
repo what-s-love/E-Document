@@ -27,3 +27,11 @@ verigram:
     url: ${API_URL}
     key: ${API_KEY}
     secret: ${API_SECRET}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: always
