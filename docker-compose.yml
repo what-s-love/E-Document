@@ -32,3 +32,10 @@ services:
       POSTGRES_DB: db-edocument
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+
+networks:
+  default:
+    name: edocument-network
+    external: true
+
