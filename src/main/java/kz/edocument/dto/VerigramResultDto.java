@@ -2,14 +2,17 @@ package kz.edocument.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Builder;
-import lombok.Data;
+import lombok.*;
 
 import java.time.OffsetDateTime;
 
 @Data
 @Builder
 @Schema(description = "Результат запроса к Verigram")
+
+@Setter
+@RequiredArgsConstructor
+@AllArgsConstructor
 public class VerigramResultDto {
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
