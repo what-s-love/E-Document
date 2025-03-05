@@ -92,7 +92,7 @@ public class VerigramService {
                         "iin": "940323350682",
                         "birth_date": "23031994",
                         "birth_place": "АКТЮБИНСКАЯ ОБЛАСТЬ",
-                        "doc_type": "1",
+                        "doc_type": "43",
                         "issue_date": "29092020",
                         "issuer": "МИНИСТЕРСТВО ВНУТРЕННИХ ДЕЛ РК",
                         "due_date": "28092030",

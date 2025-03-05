@@ -23,42 +23,37 @@ public class PdfService {
     //ToDo Поменять выбрасываемые исключения на свои и добавить обработчик
     //ToDo Поменять названия файлов на переменные окружения
     private byte[] idBackgroundImageBytes;
-    private PDImageXObject frpBackgroundImage;
-    private PDImageXObject passportBackgroundImage;
+    private byte[] frpBackgroundImageBytes;
+    private byte[] passportBackgroundImageBytes;
     private static final String FILE_DIR = "images/";
     private final String idBackgroundImagePath = "ID_template.jpg";
     private final String frpBackgroundImagePath = "FRP_template.png";
-    private final String passportBackgroundImagePath = "";
+    private final String passportBackgroundImagePath = "PASS_template.jpg";
     private final int mrzLength = 36;
 
     @PostConstruct
     public void loadBackgroundImages() {
-        try (InputStream idImageStream = getClass().getClassLoader().getResourceAsStream(FILE_DIR + idBackgroundImagePath)) {
-            if (idImageStream == null) {
-                throw new RuntimeException("Фоновое изображение для ID не найдено!");
-            }
-            this.idBackgroundImageBytes = idImageStream.readAllBytes();
-        } catch (IOException e) {
-            throw new RuntimeException("Ошибка при загрузке фонового изображения для ID", e);
-        }
+        idBackgroundImageBytes = loadImage(FILE_DIR, idBackgroundImagePath);
+        frpBackgroundImageBytes = loadImage(FILE_DIR, frpBackgroundImagePath);
+        passportBackgroundImageBytes = loadImage(FILE_DIR, passportBackgroundImagePath);
     }
     public byte[] createDocument(VerigramDocumentDto document) {
         int docType = Integer.parseInt(document.getDocType());
-        switch (docType) {
-            case 1:
+        return switch (docType) {
+            case 1 -> {
                 log.info("Тип полученного документа - 1");
-                return createPdfId(document);
-            case 33:
-                //ToDo получение фона FRP
+                yield createPdfId(document);
+            }
+            case 33 -> {
                 log.info("Тип полученного документа - 33");
-                return createPdfFrp(document);
-            case 43:
-                //ToDo получение фона PASSPORT
+                yield createPdfFrp(document);
+            }
+            case 43 -> {
                 log.info("Тип полученного документа - 43");
-                return createPdfPassport(document);
-            default:
-                throw new RuntimeException("Ошибка при определении типа документа");
-        }
+                yield createPdfPassport(document);
+            }
+            default -> throw new RuntimeException("Ошибка при определении типа документа");
+        };
     }
 
     public byte[] createPdfId(VerigramDocumentDto document) {
@@ -148,57 +143,32 @@ public class PdfService {
 
             contentStream.setFont(font, 18);
 
-            PDImageXObject idBackgroundImage = PDImageXObject.createFromByteArray(pdfDocument, idBackgroundImageBytes, "idBackground");
-            contentStream.drawImage(idBackgroundImage, 50, 100, (page.getMediaBox().getWidth()-100), page.getMediaBox().getHeight()-150);
+            PDImageXObject frpBackgroundImage = PDImageXObject.createFromByteArray(pdfDocument, frpBackgroundImageBytes, "frpBackground");
+            contentStream.drawImage(frpBackgroundImage, 25, 400, (page.getMediaBox().getWidth()-50), page.getMediaBox().getHeight()-450);
 
             byte[] imageBytes = Base64.getDecoder().decode(document.getFacePicture());
             PDImageXObject pdImage = PDImageXObject.createFromByteArray(pdfDocument, imageBytes, "photo");
             float imageX = 80;
             float imageY = 460;
-            float imageWidth = 141;
-            float imageHeight = 191;
+            float imageWidth = 110;
+            float imageHeight = 147;
             contentStream.drawImage(pdImage, imageX, imageY, imageWidth, imageHeight);
 
-            float textStartX = imageX + imageWidth + 20;
-            float textStartY = imageY + imageHeight - 40;
+            float textStartX = imageX + imageWidth + 30;
+            float textStartY = imageY + imageHeight - 30;
 
             contentStream.beginText();
             contentStream.newLineAtOffset(textStartX, textStartY);
 
             contentStream.showText(document.getLastName());
-            contentStream.newLineAtOffset(0, -44);
+            contentStream.newLineAtOffset(0, -35);
             contentStream.showText(document.getFirstName());
-            contentStream.newLineAtOffset(0, -44);
+            contentStream.newLineAtOffset(0, -35);
             contentStream.showText(document.getPatronymic());
-            contentStream.newLineAtOffset(0, -44);
+            contentStream.newLineAtOffset(0, -35);
             contentStream.showText(formatDate(document.getBirthDate()));
-
-            contentStream.newLineAtOffset(-120, -40);
+            contentStream.newLineAtOffset(150, 0);
             contentStream.showText(document.getIin());
-
-            contentStream.newLineAtOffset(300, -60);
-            contentStream.showText(document.getDocNumber());
-
-            contentStream.newLineAtOffset(-225, -40);
-            contentStream.showText(document.getBirthPlace());
-            contentStream.newLineAtOffset(0, -29);
-            contentStream.showText(document.getEthnicity());
-            contentStream.newLineAtOffset(0, -29);
-            contentStream.showText(document.getIssuer());
-            contentStream.newLineAtOffset(0, -29);
-            contentStream.showText(formatDate(document.getIssueDate()) + " - " + formatDate(document.getDueDate()));
-
-            String mrzLine1 = "<".repeat(mrzLength);
-            String mrzLine2 = formatMrzLine(document.getMrzLastName() + "<<" + document.getMrzFirstName(), mrzLength);
-            String mrzLine3 = "<".repeat(mrzLength);
-            contentStream.setFont(PDType1Font.COURIER, 21);
-
-            contentStream.newLineAtOffset(-112, -55);
-            contentStream.showText(mrzLine1);
-            contentStream.newLineAtOffset(0, -25);
-            contentStream.showText(mrzLine2);
-            contentStream.newLineAtOffset(0, -25);
-            contentStream.showText(mrzLine3);
 
             contentStream.endText();
             contentStream.close();
@@ -213,8 +183,78 @@ public class PdfService {
 
     public byte[] createPdfPassport(VerigramDocumentDto document) {
         try (PDDocument pdfDocument = new PDDocument()) {
-            //ToDo Дописать подбор картинки passport и наложение инфы
+            PDPage page = new PDPage();
+            pdfDocument.addPage(page);
 
+            PDPageContentStream contentStream = new PDPageContentStream(pdfDocument, page);
+
+            InputStream fontStream = getClass().getClassLoader().getResourceAsStream("fonts/arialbd.ttf");
+            PDType0Font font = PDType0Font.load(pdfDocument, fontStream);
+
+            contentStream.setFont(font, 8);
+
+            PDImageXObject passBackgroundImage = PDImageXObject.createFromByteArray(pdfDocument, passportBackgroundImageBytes, "passportBackground");
+            contentStream.drawImage(passBackgroundImage, 25, 400, (page.getMediaBox().getWidth()-50), page.getMediaBox().getHeight()-400);
+
+            byte[] imageBytes = Base64.getDecoder().decode(document.getFacePicture());
+            PDImageXObject pdImage = PDImageXObject.createFromByteArray(pdfDocument, imageBytes, "photo");
+            float imageX = 70;
+            float imageY = 530;
+            float imageWidth = 130;
+            float imageHeight = 172;
+            contentStream.drawImage(pdImage, imageX, imageY, imageWidth, imageHeight);
+
+            float textStartX = imageX + imageWidth + 45;
+            float textStartY = imageY + imageHeight + 45;
+
+            contentStream.beginText();
+            contentStream.newLineAtOffset(textStartX, textStartY);
+
+            contentStream.showText("P");
+            contentStream.newLineAtOffset(80, 0);
+            contentStream.showText(document.getMrzCountry());
+            contentStream.newLineAtOffset(110, 0);
+            contentStream.showText(document.getDocNumber());
+            contentStream.newLineAtOffset(-205, -50);
+
+            contentStream.showText(document.getLastName());
+            contentStream.newLineAtOffset(0, -8);
+            contentStream.showText(document.getMrzLastName());
+            contentStream.newLineAtOffset(0, -18);
+            contentStream.showText(document.getFirstName());
+            contentStream.newLineAtOffset(0, -8);
+            contentStream.showText(document.getMrzFirstName());
+            contentStream.newLineAtOffset(0, -20);
+            contentStream.showText(document.getEthnicity());
+            contentStream.newLineAtOffset(155, 0);
+            contentStream.showText(document.getGender());
+            contentStream.newLineAtOffset(55, 0);
+            contentStream.showText(document.getIdNumber());
+            contentStream.newLineAtOffset(-210, -25);
+            contentStream.showText(formatDate(document.getBirthDate()));
+            contentStream.newLineAtOffset(150, 0);
+            contentStream.showText(document.getBirthPlace());
+            contentStream.newLineAtOffset(-150, -25);
+            contentStream.showText(formatDate(document.getIssueDate()));
+            contentStream.newLineAtOffset(0, -25);
+            contentStream.showText(formatDate(document.getDueDate()));
+            contentStream.newLineAtOffset(0, -25);
+            contentStream.showText(document.getIssuer());
+
+            String mrzLine1 = "<".repeat(mrzLength);
+            String mrzLine2 = formatMrzLine(document.getMrzLastName() + "<<" + document.getMrzFirstName(), mrzLength);
+            String mrzLine3 = "<".repeat(mrzLength);
+            contentStream.setFont(PDType1Font.COURIER, 21);
+
+            contentStream.newLineAtOffset(-160, -55);
+            contentStream.showText(mrzLine1);
+            contentStream.newLineAtOffset(0, -25);
+            contentStream.showText(mrzLine2);
+            contentStream.newLineAtOffset(0, -25);
+            contentStream.showText(mrzLine3);
+
+            contentStream.endText();
+            contentStream.close();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             pdfDocument.save(out);
             return out.toByteArray();
@@ -225,7 +265,7 @@ public class PdfService {
     }
 
     private byte[] loadImage(String imagePath, String imageName) {
-        try (InputStream stream = getClass().getClassLoader().getResourceAsStream(FILE_DIR + imagePath)) {
+        try (InputStream stream = getClass().getClassLoader().getResourceAsStream(imagePath + imageName)) {
             if (stream == null) throw new RuntimeException("Фоновое изображение " + imageName + " не найдено!");
             return stream.readAllBytes();
         } catch (IOException e) {
@@ -234,8 +274,8 @@ public class PdfService {
     }
 
     private String formatMrzLine(String name, int length) {
-        String formatted = name.replace(" ", "<"); // Пробелы меняем на `<`
-        return (formatted + "<".repeat(length)).substring(0, length); // Обрезаем до нужной длины
+        String formatted = name.replace(" ", "<");
+        return (formatted + "<".repeat(length)).substring(0, length);
     }
 
     public static String formatDate(String rawDate) {
