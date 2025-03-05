@@ -25,7 +25,7 @@
  
  deploy-backend:
    stage: deploy
-   image: docker:stable
+   image: alpine:latest
    tags:
      - biometrics_runner
    only:
