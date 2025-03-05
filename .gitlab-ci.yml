@@ -78,10 +78,8 @@
      - ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p $SSH_SERVER_PORT $SERVER_USER@$SERVER_HOST 'echo "SSH connection successful"'
    script:
      - docker login -u $NEXUS_USER -p $NEXUS_PASSWORD $NEXUS_REGISTRY
-     - sleep 30
      - VERSION="${VERSION%.*}.$(( ${VERSION##*.} - 1 ))"
      - echo 'Возвращаемся на прошлую версию' $VERSION
      - docker --context remote compose up e-document -d --pull "always" --force-recreate
      - sleep 30
      - docker logs e-document -n 300
-     - docker logs db-edocument -n 300
