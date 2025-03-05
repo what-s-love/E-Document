@@ -48,4 +48,7 @@
    script:
      - docker login -u $NEXUS_USER -p $NEXUS_PASSWORD $NEXUS_REGISTRY
      - docker --context remote compose up e-document -d --pull "always" --force-recreate
+     - sleep 30
+     - docker logs e-document -n 100
+     - docker logs db-edocument -n 100
 
