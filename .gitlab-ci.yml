@@ -25,7 +25,7 @@
  
  deploy-backend:
    stage: deploy
-   image: docker:24.0.7-alpine3.19
+   image: docker:stable
    tags:
      - biometrics_runner
    only:
@@ -41,7 +41,7 @@
      - mkdir -p ~/.ssh
      - chmod 600 ~/.ssh
      - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
-     - ssh-keyscan -p 15983 192.168.48.10 >> ~/.ssh/known_hosts || true
+     - ssh-keyscan -p $SSH_SERVER_PORT $SERVER_HOST >> ~/.ssh/known_hosts || true
      - chmod 644 ~/.ssh/known_hosts
      - docker context create remote --description "remote ssh" --docker "host=ssh://${SERVER_USER}@${SERVER_HOST}:${SSH_SERVER_PORT}"
      - ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p $SSH_SERVER_PORT $SERVER_USER@$SERVER_HOST 'echo "SSH connection successful"'
