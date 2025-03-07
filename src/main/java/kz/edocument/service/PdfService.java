@@ -2,6 +2,8 @@ package kz.edocument.service;
 
 import jakarta.annotation.PostConstruct;
 import kz.edocument.dto.VerigramDocumentDto;
+import kz.edocument.exception.PdfServiceException;
+import kz.edocument.model.Session;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -19,8 +21,6 @@ import java.util.Base64;
 @Slf4j
 @Service
 public class PdfService {
-    //ToDo Разветвить метод в зависимости от типа документа, подставлять базу документа
-    //ToDo Поменять выбрасываемые исключения на свои и добавить обработчик
     //ToDo Поменять названия файлов на переменные окружения
     private byte[] idBackgroundImageBytes;
     private byte[] frpBackgroundImageBytes;
@@ -30,6 +30,7 @@ public class PdfService {
     private final String frpBackgroundImagePath = "FRP_template.png";
     private final String passportBackgroundImagePath = "PASS_template.jpg";
     private final int mrzLength = 36;
+    private Session session;
 
     @PostConstruct
     public void loadBackgroundImages() {
@@ -37,7 +38,8 @@ public class PdfService {
         frpBackgroundImageBytes = loadImage(FILE_DIR, frpBackgroundImagePath);
         passportBackgroundImageBytes = loadImage(FILE_DIR, passportBackgroundImagePath);
     }
-    public byte[] createDocument(VerigramDocumentDto document) {
+    public byte[] createDocument(VerigramDocumentDto document, Session currentSession) {
+        session = currentSession;
         int docType = Integer.parseInt(document.getDocType());
         return switch (docType) {
             case 1 -> {
@@ -52,7 +54,7 @@ public class PdfService {
                 log.info("Тип полученного документа - 43");
                 yield createPdfPassport(document);
             }
-            default -> throw new RuntimeException("Ошибка при определении типа документа");
+            default -> throw new PdfServiceException("Ошибка при определении типа полученного документа", session);
         };
     }
 
@@ -127,7 +129,7 @@ public class PdfService {
             pdfDocument.save(out);
             return out.toByteArray();
         } catch (IOException e) {
-            throw new RuntimeException("Ошибка при генерации PDF", e);
+            throw new PdfServiceException("Ошибка при генерации PDF", session);
         }
     }
 
@@ -177,7 +179,7 @@ public class PdfService {
             pdfDocument.save(out);
             return out.toByteArray();
         } catch (IOException e) {
-            throw new RuntimeException("Ошибка при генерации PDF", e);
+            throw new PdfServiceException("Ошибка при генерации PDF", session);
         }
     }
 
@@ -259,17 +261,17 @@ public class PdfService {
             pdfDocument.save(out);
             return out.toByteArray();
         } catch (IOException e) {
-            throw new RuntimeException("Ошибка при генерации PDF", e);
+            throw new PdfServiceException("Ошибка при генерации PDF", session);
         }
 
     }
 
     private byte[] loadImage(String imagePath, String imageName) {
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream(imagePath + imageName)) {
-            if (stream == null) throw new RuntimeException("Фоновое изображение " + imageName + " не найдено!");
+            if (stream == null) throw new PdfServiceException("Фоновое изображение " + imageName + " не найдено!", session);
             return stream.readAllBytes();
         } catch (IOException e) {
-            throw new RuntimeException("Ошибка при загрузке фонового изображения " + imageName, e);
+            throw new PdfServiceException("Ошибка при загрузке фонового изображения " + imageName, session);
         }
     }
 
@@ -278,9 +280,9 @@ public class PdfService {
         return (formatted + "<".repeat(length)).substring(0, length);
     }
 
-    public static String formatDate(String rawDate) {
+    private String formatDate(String rawDate) {
         if (rawDate == null || rawDate.length() != 8) {
-            throw new IllegalArgumentException("Некорректный формат даты: " + rawDate);
+            throw new PdfServiceException("Некорректный формат даты: " + rawDate, session);
         }
         return rawDate.substring(0, 2) + "." + rawDate.substring(2, 4) + "." + rawDate.substring(4);
     }

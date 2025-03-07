@@ -22,6 +22,9 @@ public class DocResponseDto {
     @JsonProperty("message")
     @Schema(description = "Дополнительная информация о сессии", example = "Error: Organization with ApiKey not found")
     private String message;
+    @JsonProperty("doc_type")
+    @Schema(description = "Тип документа, представленный в PDF")
+    private String docType;
     @JsonProperty("document")
     @Schema(description = "PDF с данными в формате base64")
     private String document;

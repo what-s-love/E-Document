@@ -1,6 +1,5 @@
 package kz.edocument.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.annotation.PostConstruct;
 import kz.edocument.dto.DocRequestDto;
 import kz.edocument.dto.DocResponseDto;
@@ -62,58 +61,65 @@ public class DocService {
                                                                         .build())
                                                         .flatMap(newSession ->
                                                                 {
-                                                                    //ToDo Убрать try/catch после формирования шаблонов документов, убрать JsonUtil.class, почистить verigramService
-                                                                    try {
-                                                                        return verigramService.fetchDataAsync(requestDto, client.getId())
-                                                                                .flatMap(verigramResponse -> {
-                                                                                    if (verigramResponse.getError() != null) {
-                                                                                        return Mono.error(new VerigramException(verigramResponse.getError(), newSession));
-                                                                                    } else if (verigramResponse.getErrorMessage() != null) {
-                                                                                        return Mono.error(new VerigramException(verigramResponse.getErrorMessage(), newSession));
-                                                                                    }
+                                                                    return verigramService.fetchDataAsync(requestDto, client.getId())
+                                                                            .flatMap(verigramResponse -> {
+                                                                                if (verigramResponse.getError() != null) {
+                                                                                    return Mono.error(new VerigramException(verigramResponse.getError(), newSession));
+                                                                                } else if (verigramResponse.getErrorMessage() != null) {
+                                                                                    return Mono.error(new VerigramException(verigramResponse.getErrorMessage(), newSession));
+                                                                                }
 
-                                                                                    return sessionService.changeStatusReactive(newSession, SessionStatus.SUCCESS)
-                                                                                            .then(Mono.defer(() -> {
-                                                                                                VerigramDocumentDto document = verigramResponse.getResult().getDocument();
+                                                                                return sessionService.changeStatusReactive(newSession, SessionStatus.SUCCESS)
+                                                                                        .then(Mono.defer(() -> {
+                                                                                            VerigramDocumentDto document = verigramResponse.getResult().getDocument();
 
-                                                                                                byte[] pdfBytes = pdfService.createDocument(document);
-                                                                                                String base64Pdf = Base64.getEncoder().encodeToString(pdfBytes);
+                                                                                            byte[] pdfBytes = pdfService.createDocument(document, newSession);
+                                                                                            String base64Pdf = Base64.getEncoder().encodeToString(pdfBytes);
 
-                                                                                                PersonalData personalData = PersonalData.builder()
-                                                                                                        .clientId(client.getId())
-                                                                                                        .session(newSession)
-                                                                                                        .sessionIdVerigram(verigramResponse.getSessionId())
-                                                                                                        .facePhoto(document.getFacePicture())
-                                                                                                        .docType(document.getDocType())
-                                                                                                        .pdf(base64Pdf)
-                                                                                                        .iin(document.getIin())
-                                                                                                        .data(document.toString())
-                                                                                                        .createdAt(LocalDateTime.now())
-                                                                                                        .build();
+                                                                                            PersonalData personalData = PersonalData.builder()
+                                                                                                    .clientId(client.getId())
+                                                                                                    .session(newSession)
+                                                                                                    .sessionIdVerigram(verigramResponse.getSessionId())
+                                                                                                    .facePhoto(document.getFacePicture())
+                                                                                                    .docType(document.getDocType())
+                                                                                                    .pdf(base64Pdf)
+                                                                                                    .iin(document.getIin())
+                                                                                                    .data(document.toString())
+                                                                                                    .createdAt(LocalDateTime.now())
+                                                                                                    .build();
 
-                                                                                                return Mono.fromCallable(() -> dataRepository.save(personalData))
-                                                                                                        .subscribeOn(Schedulers.boundedElastic())
-                                                                                                        .map(savedData -> DocResponseDto.builder()
-                                                                                                                .sessionStatus(SessionStatus.SUCCESS.getStatus())
-                                                                                                                .sessionId(newSession.getId().toString())
-                                                                                                                .message("Запрос успешно выполнен")
-                                                                                                                .document(base64Pdf)
-                                                                                                                .build());
-                                                                                            }));
-                                                                                })
-                                                                                .onErrorResume(ex -> {
-                                                                                    log.error("Ошибка в fetchDataAsync: {}", ex.getMessage(), ex);
-                                                                                    return sessionService.changeStatusReactive(newSession, SessionStatus.FAILED)
-                                                                                            .then(Mono.just(DocResponseDto.builder()
-                                                                                                    .sessionStatus(SessionStatus.FAILED.getStatus())
-                                                                                                    .sessionId(newSession.getId().toString())
-                                                                                                    .message("Ошибка: " + ex.getMessage())
-                                                                                                    .document(null)
-                                                                                                    .build()));
-                                                                                });
-                                                                    } catch (JsonProcessingException e) {
-                                                                        throw new RuntimeException(e);
-                                                                    }
+                                                                                            return Mono.fromCallable(() -> dataRepository.save(personalData))
+                                                                                                    .subscribeOn(Schedulers.boundedElastic())
+                                                                                                    .map(savedData -> DocResponseDto.builder()
+                                                                                                            .sessionStatus(SessionStatus.SUCCESS.getStatus())
+                                                                                                            .sessionId(newSession.getId().toString())
+                                                                                                            .message("Запрос успешно выполнен")
+                                                                                                            .docType(document.getDocType())
+                                                                                                            .document(base64Pdf)
+                                                                                                            .build());
+                                                                                        })
+                                                                                        .onErrorResume(ex -> {
+                                                                                            log.error("Ошибка обработки полученных данных: {}", ex.getMessage(), ex);
+                                                                                            return sessionService.changeStatusReactive(newSession, SessionStatus.FAILED)
+                                                                                                    .then(Mono.just(DocResponseDto.builder()
+                                                                                                            .sessionStatus(SessionStatus.FAILED.getStatus())
+                                                                                                            .sessionId(newSession.getId().toString())
+                                                                                                            .message("Ошибка обработки полученных данных")
+                                                                                                            .docType(verigramResponse.getResult().getDocument().getDocType())
+                                                                                                            .document(null)
+                                                                                                            .build()));
+                                                                                        }));
+                                                                            })
+                                                                            .onErrorResume(ex -> {
+                                                                                log.error("Ошибка в fetchDataAsync: {}", ex.getMessage(), ex);
+                                                                                return sessionService.changeStatusReactive(newSession, SessionStatus.FAILED)
+                                                                                        .then(Mono.just(DocResponseDto.builder()
+                                                                                                .sessionStatus(SessionStatus.FAILED.getStatus())
+                                                                                                .sessionId(newSession.getId().toString())
+                                                                                                .message("Ошибка получения электронного документа")
+                                                                                                .document(null)
+                                                                                                .build()));
+                                                                            });
                                                                 }
                                                         )
                                         )
