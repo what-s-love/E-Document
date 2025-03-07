@@ -26,7 +26,6 @@ public class VerigramService {
     @Value("${verigram.api.secret}")
     String paydalaApiSecret;
 
-
     public Mono<VerigramSessionDto> fetchDataAsync(DocRequestDto requestDto, Long clientId)
     {
         String urn = "/egov/doc/shared?code=" + requestDto.getCode();

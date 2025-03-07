@@ -3,15 +3,19 @@ package kz.edocument.exception.handler;
 import kz.edocument.dto.DocResponseDto;
 import kz.edocument.enums.SessionStatus;
 import kz.edocument.exception.OrganizationNotFoundException;
+import kz.edocument.exception.PdfServiceException;
 import kz.edocument.exception.VerigramException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 //ToDo доделать хранение ошибок в БД
+//ToDo Переделать возврат ResponseEntity на сохранение ошибки в БД, т.к. ошибка формируется в DocService
 
     @ExceptionHandler(OrganizationNotFoundException.class)
     public ResponseEntity<DocResponseDto> entityNotFoundHandler(OrganizationNotFoundException exception) {
@@ -25,6 +29,18 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(VerigramException.class)
     public ResponseEntity<DocResponseDto> verigramExceptionHandler(VerigramException exception) {
+        log.info("Ошибка сервиса Verigram: " + exception.getMessage());
+        return new ResponseEntity<>(
+                DocResponseDto.builder()
+                        .sessionStatus(SessionStatus.FAILED.getStatus())
+                        .sessionId(exception.getSession().getId().toString())
+                        .message("Ошибка получения электронного документа")
+                        .build(),
+                HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(PdfServiceException.class)
+    public ResponseEntity<DocResponseDto> pdfServiceExceptionHandler(PdfServiceException exception) {
         return new ResponseEntity<>(
                 DocResponseDto.builder()
                         .sessionStatus(SessionStatus.FAILED.getStatus())

@@ -73,7 +73,7 @@ public class DocService {
                                                                                         .then(Mono.defer(() -> {
                                                                                             VerigramDocumentDto document = verigramResponse.getResult().getDocument();
 
-                                                                                            byte[] pdfBytes = pdfService.createPdf(document);
+                                                                                            byte[] pdfBytes = pdfService.createDocument(document, newSession);
                                                                                             String base64Pdf = Base64.getEncoder().encodeToString(pdfBytes);
 
                                                                                             PersonalData personalData = PersonalData.builder()
@@ -94,8 +94,20 @@ public class DocService {
                                                                                                             .sessionStatus(SessionStatus.SUCCESS.getStatus())
                                                                                                             .sessionId(newSession.getId().toString())
                                                                                                             .message("Запрос успешно выполнен")
+                                                                                                            .docType(document.getDocType())
                                                                                                             .document(base64Pdf)
                                                                                                             .build());
+                                                                                        })
+                                                                                        .onErrorResume(ex -> {
+                                                                                            log.error("Ошибка обработки полученных данных: {}", ex.getMessage(), ex);
+                                                                                            return sessionService.changeStatusReactive(newSession, SessionStatus.FAILED)
+                                                                                                    .then(Mono.just(DocResponseDto.builder()
+                                                                                                            .sessionStatus(SessionStatus.FAILED.getStatus())
+                                                                                                            .sessionId(newSession.getId().toString())
+                                                                                                            .message("Ошибка обработки полученных данных")
+                                                                                                            .docType(verigramResponse.getResult().getDocument().getDocType())
+                                                                                                            .document(null)
+                                                                                                            .build()));
                                                                                         }));
                                                                             })
                                                                             .onErrorResume(ex -> {
@@ -104,7 +116,7 @@ public class DocService {
                                                                                         .then(Mono.just(DocResponseDto.builder()
                                                                                                 .sessionStatus(SessionStatus.FAILED.getStatus())
                                                                                                 .sessionId(newSession.getId().toString())
-                                                                                                .message("Ошибка: " + ex.getMessage())
+                                                                                                .message("Ошибка получения электронного документа")
                                                                                                 .document(null)
                                                                                                 .build()));
                                                                             });

@@ -2,8 +2,7 @@ package kz.edocument.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Builder;
-import lombok.Data;
+import lombok.*;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -11,6 +10,10 @@ import java.util.List;
 @Data
 @Builder
 @Schema(description = "Информация о сесcии Verigram")
+
+@Setter
+@RequiredArgsConstructor
+@AllArgsConstructor
 public class VerigramSessionDto {
     @JsonProperty("session_id")
     private String sessionId;

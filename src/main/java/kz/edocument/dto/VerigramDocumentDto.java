@@ -2,12 +2,15 @@ package kz.edocument.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Builder;
-import lombok.Data;
+import lombok.*;
 
 @Data
 @Builder
 @Schema(description = "Полученные от Verigram данные документа")
+
+@Setter
+@RequiredArgsConstructor
+@AllArgsConstructor
 public class VerigramDocumentDto {
     @JsonProperty("face_picture")
     private String facePicture; // Фото в Base64
