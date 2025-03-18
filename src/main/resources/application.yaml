@@ -32,8 +32,7 @@ logging:
     level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
     dateformat: yyyy-MM-dd HH:mm:ss.SSS,Asia/Almaty
   file:
-    path: /var/log/app
-    name: e-document_api.log
+    name: /var/log/app/e-document_api.log
   logback:
     rollingpolicy:
       max-file-size: 1GB
