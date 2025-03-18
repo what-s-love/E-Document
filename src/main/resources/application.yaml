@@ -29,7 +29,7 @@ verigram:
     secret: ${API_SECRET}
 logging:
   pattern:
-    level: %5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
     dateformat: yyyy-MM-dd HH:mm:ss.SSS,Asia/Almaty
   file:
     path: /var/log/app
