@@ -5,9 +5,10 @@ services:
     ports:
       - ${APP_PORTS}
     restart: always
+    working_dir: /app
     volumes:
       - /data
-      - /var/log/app
+      - /opt/e-document-api/logs:/var/log/app/:rw
 #    env_file:
 #      - .env
     environment:

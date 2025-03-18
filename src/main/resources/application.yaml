@@ -27,6 +27,17 @@ verigram:
     url: ${API_URL}
     key: ${API_KEY}
     secret: ${API_SECRET}
+logging:
+  pattern:
+    level: %5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]
+    dateformat: yyyy-MM-dd HH:mm:ss.SSS,Asia/Almaty
+  file:
+    path: /var/log/app
+    name: e-document_api.log
+  logback:
+    rollingpolicy:
+      max-file-size: 1GB
+      max-history: 0
 management:
   endpoints:
     web:
@@ -34,4 +45,4 @@ management:
         include: health, info
   endpoint:
     health:
-      show-details: always
+      show-details: never
