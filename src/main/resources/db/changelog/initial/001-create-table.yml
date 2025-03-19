@@ -1,0 +1,184 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-tables
+      author: your-name
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: ORGANIZATIONS
+      changes:
+        - createTable:
+            tableName: ORGANIZATIONS
+            columns:
+              - column:
+                  name: ID
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: NAME
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: BIN
+                  type: VARCHAR(12)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: API_KEY
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: API_SECRET
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: CREATED_AT
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 002-create-clients
+      author: your-name
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: CLIENTS
+      changes:
+        - createTable:
+            tableName: CLIENTS
+            columns:
+              - column:
+                  name: ID
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: USER_ID
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ORGANIZATION_ID
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: CREATED_AT
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 003-create-sessions
+      author: your-name
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: SESSIONS
+      changes:
+        - createTable:
+            tableName: SESSIONS
+            columns:
+              - column:
+                  name: ID
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: USER_ID
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: CODE
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: STATUS
+                  type: VARCHAR(255)
+              - column:
+                  name: CREATED_AT
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ORGANIZATION_ID
+                  type: BIGINT
+
+  - changeSet:
+      id: 004-create-personal-data
+      author: your-name
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: PERSONAL_DATA
+      changes:
+        - createTable:
+            tableName: PERSONAL_DATA
+            columns:
+              - column:
+                  name: ID
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: CLIENT_ID
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: SESSION_ID_VERIGRAM
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: FACE_PHOTO
+                  type: TEXT
+              - column:
+                  name: DOC_TYPE
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DOC_PDF
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: IIN
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: DATA
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: CREATED_AT
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: SESSION_ID
+                  type: BIGINT
+                  constraints:
+                    nullable: false

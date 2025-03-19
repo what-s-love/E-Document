@@ -11,7 +11,7 @@ spring:
     driver-class-name: ${DB_DRIVER_CLASS_NAME}
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -21,7 +21,8 @@ spring:
     show-sql: true
   liquibase:
     change-log: classpath:/db/changelog/master.yaml
-    enabled: false
+    enabled: true
+    default_schema: public
 verigram:
   api:
     url: ${API_URL}
