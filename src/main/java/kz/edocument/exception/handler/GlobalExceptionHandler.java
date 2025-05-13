@@ -8,6 +8,7 @@ import kz.edocument.exception.VerigramException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -48,6 +49,16 @@ public class GlobalExceptionHandler {
                         .message(exception.getMessage())
                         .build(),
                 HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<DocResponseDto> authenticationExceptionHandler(AuthenticationException exception) {
+        return new ResponseEntity<>(
+                DocResponseDto.builder()
+                        .sessionStatus(SessionStatus.FAILED.getStatus())
+                        .message(exception.getMessage())
+                        .build(),
+                HttpStatus.UNAUTHORIZED);
     }
 
 //    private ErrorDetails buildError(Exception ex, WebRequest wr) {
