@@ -11,6 +11,7 @@ import kz.edocument.model.Organization;
 import kz.edocument.model.PersonalData;
 import kz.edocument.model.Session;
 import kz.edocument.repository.PersonalDataRepository;
+import kz.edocument.security.OrganizationAuthentication;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,6 +45,7 @@ class DocServiceTest {
     @InjectMocks
     private DocService docService;
 
+    private OrganizationAuthentication auth;
     private DocRequestDto requestDto;
     private Organization organization;
     private Client client;
@@ -54,10 +56,11 @@ class DocServiceTest {
 
     @BeforeEach
     void setUp() {
+        auth = new OrganizationAuthentication("test-api-key", "test-api-secret");
+
         requestDto = DocRequestDto.builder()
-                .apiKey("test-api-key")
                 .userId(123L)
-                .code(123456)
+                .code("123456")
                 .build();
 
         organization = Organization.builder()
@@ -76,7 +79,7 @@ class DocServiceTest {
         session = Session.builder()
                 .id(3L)
                 .userId(123L)
-                .code(123456)
+                .code("123456")
                 .status(SessionStatus.NEW.toString())
                 .organization(organization)
                 .createdAt(LocalDateTime.now())
@@ -87,7 +90,6 @@ class DocServiceTest {
                 .iin("123456789012")
                 .facePicture(Base64.getEncoder().encodeToString("image-data".getBytes()))
                 .build();
-
 
 
         verigramResponse = VerigramSessionDto.builder()
@@ -143,13 +145,13 @@ class DocServiceTest {
 
     @Test
     void fetchDataAsync_OrganizationNotFound() {
-        when(organizationService.getOrganizationByApiKeyReactive(requestDto.getApiKey())).thenReturn(Mono.empty());
+        when(organizationService.getOrganizationByApiKeyReactive(auth.getPrincipal().toString())).thenReturn(Mono.empty());
 
-        StepVerifier.create(docService.fetchDocumentAsync(requestDto))
+        StepVerifier.create(docService.fetchDocumentAsync(requestDto, auth))
                 .expectError(OrganizationNotFoundException.class)
                 .verify();
 
-        verify(organizationService).getOrganizationByApiKeyReactive(requestDto.getApiKey());
+        verify(organizationService).getOrganizationByApiKeyReactive(auth.getPrincipal().toString());
         verifyNoMoreInteractions(clientService, sessionService, verigramService, pdfService, dataRepository);
     }
 
