@@ -42,25 +42,17 @@ public class SecurityConfig {
                 .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
                 .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
                 .logout(ServerHttpSecurity.LogoutSpec::disable)
-/*
                 .authorizeExchange(auth -> auth.pathMatchers(
-                                "/api/verification",
-                                "/api/verification/liveness/start",
-                                "/api/verification/liveness/createEmptyLivenessSession",
-                                "/api/verification/stage/status",
-                                "/api/otp/send",
-                                "/api/otp/status",
-                                "/api/otp/verify",
-                                "/api/admin/auth/login",
-                                "/swagger/**",
+                                "/webjars/swagger-ui/**",
+                                "/swagger-resources/**",
+                                "/v3/api-docs/**",
                                 "/actuator/**")
                         .permitAll())
-*/
                 .authorizeExchange(auth -> auth
                         .pathMatchers("/api/edoc")
                         .hasRole(IdentificationRoles.ORGANIZATION.name()))
+                //На будущее: под админку по аналогии с biometrics
 /*
-                .authorizeExchange(auth -> auth.pathMatchers("/api/photo/iin/{iin}").hasRole(IdentificationRoles.SERVICE.name()))
                 .authorizeExchange(auth -> auth
                         .pathMatchers("/api/admin/verification/report").hasAnyRole(Role.ADMIN.name(), Role.USER.name(), Role.HELP_DESK.name())
                         .pathMatchers("/api/admin/kisc/report/transactions").hasRole(Role.ADMIN.name())
@@ -70,6 +62,7 @@ public class SecurityConfig {
                         .pathMatchers(HttpMethod.PUT, "/api/admin/settings").hasRole(Role.ADMIN.name())
                         .pathMatchers("/api/admin/verification/sessions/{userId}").hasRole(Role.HELP_DESK.name())
                 )
+                //На будущее: под перевод на единый сервис аутентификации
 */
 //                .oauth2ResourceServer(oauth2 -> oauth2
 //                        .jwt(jwt -> jwt.jwtAuthenticationConverter(grantedAuthoritiesExtractor()).jwkSetUri(jwtConfigurationProperties.getJwkSetUri())))
