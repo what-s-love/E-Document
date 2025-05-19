@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-alter-sessions-code-type
+      author: your-name
+      changes:
+        - modifyDataType:
+            tableName: SESSIONS
+            columnName: CODE
+            newDataType: VARCHAR(6)
+  - changeSet:
+      id: 006-update-organizations-api-secret
+      author: your-name
+      changes:
+        - update:
+            tableName: ORGANIZATIONS
+            columns:
+              - column:
+                  name: API_SECRET
+                  value: "$2a$12$3XWSb1nOp3xu/yC4YsYpruUeqS2tPD8DDCmE8Hcs6pn67tURTLFge"
+            where: "NAME='Fonbet'"

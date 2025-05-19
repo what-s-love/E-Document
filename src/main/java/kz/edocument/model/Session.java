@@ -23,7 +23,7 @@ public class Session {
     private Long userId;
     @NotNull
     @Column(name = "CODE", nullable = false)
-    private Integer code;
+    private String code;
     @Column(name = "STATUS")
     private String status;
     @NotNull

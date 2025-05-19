@@ -11,6 +11,7 @@ import kz.edocument.model.Client;
 import kz.edocument.model.PersonalData;
 import kz.edocument.model.Session;
 import kz.edocument.repository.PersonalDataRepository;
+import kz.edocument.security.OrganizationAuthentication;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,14 +37,15 @@ public class DocService {
         log.info("DocService создан!");
     }
 
-    public Mono<DocResponseDto> fetchDocumentAsync(DocRequestDto requestDto) {
+    public Mono<DocResponseDto> fetchDocumentAsync(DocRequestDto requestDto, OrganizationAuthentication auth) {
         log.info("Начало метода fetchDataAsync");
+        log.info("Запрос на получение документа от organization_id={} для пользователя c user_id={}", auth.getOrganizationId(), requestDto.getUserId());
 
         return Mono.defer(() ->
-                organizationService.getOrganizationByApiKeyReactive(requestDto.getApiKey())
+                organizationService.getOrganizationByApiKeyReactive(auth.getPrincipal().toString())
                         .switchIfEmpty(Mono.error(new OrganizationNotFoundException("Organization with ApiKey not found")))
                         .flatMap(organization ->
-                                clientService.getByUserIdAndApiKeyReactive(requestDto.getUserId(), requestDto.getApiKey())
+                                clientService.getByUserIdAndApiKeyReactive(requestDto.getUserId(), auth.getPrincipal().toString())
                                         .switchIfEmpty(clientService.createReactive(
                                                 Client.builder()
                                                         .userId(requestDto.getUserId())
