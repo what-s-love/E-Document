@@ -46,7 +46,8 @@ public class SecurityConfig {
                                 "/webjars/swagger-ui/**",
                                 "/swagger-resources/**",
                                 "/v3/api-docs/**",
-                                "/actuator/**")
+                                "/actuator/**",
+                                "/api/admin/**")
                         .permitAll())
                 .authorizeExchange(auth -> auth
                         .pathMatchers("/api/edoc")
