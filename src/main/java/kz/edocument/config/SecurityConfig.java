@@ -46,25 +46,15 @@ public class SecurityConfig {
                                 "/webjars/swagger-ui/**",
                                 "/swagger-resources/**",
                                 "/v3/api-docs/**",
-                                "/actuator/**",
-                                "/api/admin/**")
+                                "/actuator/**")
                         .permitAll())
                 .authorizeExchange(auth -> auth
                         .pathMatchers("/api/edoc")
                         .hasRole(IdentificationRoles.ORGANIZATION.name()))
-                //На будущее: под админку по аналогии с biometrics
-/*
                 .authorizeExchange(auth -> auth
-                        .pathMatchers("/api/admin/verification/report").hasAnyRole(Role.ADMIN.name(), Role.USER.name(), Role.HELP_DESK.name())
-                        .pathMatchers("/api/admin/kisc/report/transactions").hasRole(Role.ADMIN.name())
-                        .pathMatchers("/api/admin/kisc/report/act").hasRole(Role.ADMIN.name())
-                        .pathMatchers("/api/admin/organization/save").hasRole(Role.ADMIN.name())
-                        .pathMatchers(HttpMethod.GET, "/api/admin/settings").hasRole(Role.ADMIN.name())
-                        .pathMatchers(HttpMethod.PUT, "/api/admin/settings").hasRole(Role.ADMIN.name())
-                        .pathMatchers("/api/admin/verification/sessions/{userId}").hasRole(Role.HELP_DESK.name())
+                        .pathMatchers("/api/admin/**").hasAnyRole(Role.ADMIN.name(), Role.HELP_DESK.name())
                 )
                 //На будущее: под перевод на единый сервис аутентификации
-*/
 //                .oauth2ResourceServer(oauth2 -> oauth2
 //                        .jwt(jwt -> jwt.jwtAuthenticationConverter(grantedAuthoritiesExtractor()).jwkSetUri(jwtConfigurationProperties.getJwkSetUri())))
                 .addFilterAt(authenticationWebFilter, SecurityWebFiltersOrder.AUTHENTICATION)
