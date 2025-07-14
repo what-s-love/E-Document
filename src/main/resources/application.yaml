@@ -27,7 +27,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: admin-test-biometrics.paydala.kz/edoc/auth/oauth2/jwks
+          jwk-set-uri: admin-test-biometrics.paydala.kz/api/auth/oauth2/jwks
 verigram:
   api:
     url: ${API_URL}
