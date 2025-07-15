@@ -34,8 +34,8 @@ public class SecurityConfig {
             AuthenticationConverter authenticationConverter,
             JwtConfigurationProperties jwtConfigurationProperties) {
 
-        AuthenticationWebFilter authenticationWebFilter = new AuthenticationWebFilter(authenticationManager);
-        authenticationWebFilter.setServerAuthenticationConverter(authenticationConverter);
+        AuthenticationWebFilter apiKeyWebFilter = new AuthenticationWebFilter(authenticationManager);
+        apiKeyWebFilter.setServerAuthenticationConverter(authenticationConverter);
 
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
@@ -56,8 +56,10 @@ public class SecurityConfig {
                         .pathMatchers("/api/admin/**").hasAnyRole(Role.ADMIN.name(), Role.HELP_DESK.name())
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(grantedAuthoritiesExtractor()).jwkSetUri(jwtConfigurationProperties.getJwkSetUri())))
-                .addFilterAt(authenticationWebFilter, SecurityWebFiltersOrder.AUTHENTICATION)
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(grantedAuthoritiesExtractor())
+                                .jwkSetUri(jwtConfigurationProperties.getJwkSetUri())))
+                .addFilterAt(apiKeyWebFilter, SecurityWebFiltersOrder.AUTHENTICATION)
                 .build();
     }
 

@@ -27,7 +27,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: admin-test-biometrics.paydala.kz/api/auth/oauth2/jwks
+          jwk-set-uri: https://admin-test-biometrics.paydala.kz/api/auth/oauth2/jwks
+          issuer-uri: https://biometrics.paydala.kz
 verigram:
   api:
     url: ${API_URL}
@@ -43,6 +44,13 @@ logging:
     rollingpolicy:
       max-file-size: 1GB
       max-history: 0
+  level:
+    org:
+      springframework:
+        security: DEBUG
+    kz:
+      edocument:
+        security: DEBUG
 management:
   endpoints:
     web:
