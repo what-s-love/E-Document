@@ -16,8 +16,6 @@ public class JwtAuthoritiesExtractor implements Converter<Jwt, Collection<Grante
   @SuppressWarnings("unchecked")
   @Override
   public Collection<GrantedAuthority> convert(Jwt jwt) {
-    log.debug("Processing JWT: {}", jwt.getTokenValue());
-    log.debug("JWT claims: {}", jwt.getClaims());
     Collection<String> authorities = (Collection<String>) jwt.getClaims().getOrDefault("authorities", Collections.emptyList());
     List<GrantedAuthority> result = new ArrayList<>(authorities.size());
     for (String s : authorities) {

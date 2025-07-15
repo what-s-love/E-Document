@@ -44,13 +44,6 @@ logging:
     rollingpolicy:
       max-file-size: 1GB
       max-history: 0
-  level:
-    org:
-      springframework:
-        security: DEBUG
-    kz:
-      edocument:
-        security: DEBUG
 management:
   endpoints:
     web:
