@@ -1,0 +1,15 @@
+package kz.edocument.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+@Builder
+public class PaginatedResponse<T> {
+    private List<T> content;
+    private int currentPage;
+    private int totalPages;
+    private long totalItems;
+}
