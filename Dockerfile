@@ -6,11 +6,12 @@ COPY .mvn/ .mvn
 COPY mvnw pom.xml ./
 RUN chmod +x ./mvnw
 
-ARG APP_YML
+ARG APP_YML=./src/main/resources/application.yaml
 RUN echo "$APP_YML" > .env
 
 RUN ./mvnw dependency:go-offline
 COPY ./src ./src
+COPY ${APP_YML} /app/application.yaml
 
 RUN cat src/main/resources/application.yaml
 
