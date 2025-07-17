@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -11,6 +13,8 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.TimeZone;
 
+@Getter
+@Setter
 @Schema(description = "Возвращаемые в панель администратора данные")
 public class AdminResponseSessionDto {
     @Schema(description = "Идентификатор сессии", example = "123456")
