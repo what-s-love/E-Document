@@ -34,7 +34,7 @@ public class AdminController {
             @RequestParam(required = false)
             Long userId,
             @Parameter(description = "Фильтрация сессий по дате 'от'")
-            @RequestParam(defaultValue = "#{T(java.time.LocalDateTime).of(T(java.time.LocalDate).now().withDayOfMonth(1), T(java.time.LocalTime).MIN)}")
+            @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             LocalDateTime startDate,
             @Parameter(description = "Фильтрация сессий по дате 'до'")
