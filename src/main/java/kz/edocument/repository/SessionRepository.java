@@ -61,8 +61,8 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
             where 
                 (:iin is null or pd.iin = :iin) and
                 (:userId is null or s.userId = :userId) and
-                (:startDate is null or s.createdAt >= CAST(:startDate AS timestamp)) and
-                (:endDate is null or s.createdAt <= CAST(:endDate AS timestamp))
+                (s.createdAt >= COALESCE(:startDate, s.createdAt)) and
+                (s.createdAt <= COALESCE(:endDate, s.createdAt))
             order by s.createdAt desc
             """)
     Page<AdminResponseSessionDto> findSessions(
