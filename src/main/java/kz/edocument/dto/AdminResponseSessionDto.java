@@ -10,7 +10,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.TimeZone;
 
-@Builder
 @Schema(description = "Возвращаемые в панель администратора данные")
 public class AdminResponseSessionDto {
     @Schema(description = "Идентификатор сессии", example = "123456")
