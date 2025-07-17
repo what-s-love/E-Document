@@ -6,6 +6,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.TimeZone;
 
 @Builder
 @Schema(description = "Возвращаемые в панель администратора данные")
@@ -14,9 +17,9 @@ public class AdminResponseSessionDto {
     private Long sessionId;
     @Schema(description = "Идентификатор пользователя", example = "112233")
     private Long userId;
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSX", timezone = "UTC")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSX", timezone = "Asia/Almaty")
     @Schema(description = "Время создания сессии", example = "2025-05-05 05:05:05")
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
     @Schema(description = "Статус сессии", example = "SUCCESS")
     private String status;
     @Schema(description = "Статус сессии Verigram", example = "...")
@@ -38,7 +41,7 @@ public class AdminResponseSessionDto {
                                    String organizationName) {
         this.sessionId = sessionId;
         this.userId = userId;
-        this.createdAt = createdAt;
+        this.createdAt = createdAt.atOffset(ZoneOffset.of("Asia/Almaty"));
         this.status = status;
         this.sessionIdVerigram = sessionIdVerigram;
         this.iin = iin;
