@@ -38,7 +38,7 @@ public class AdminController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             LocalDateTime startDate,
             @Parameter(description = "Фильтрация сессий по дате 'до'")
-            @RequestParam(defaultValue = "#{T(java.time.LocalDateTime).now()}")
+            @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             LocalDateTime endDate,
             @Parameter(description = "Номер страницы")

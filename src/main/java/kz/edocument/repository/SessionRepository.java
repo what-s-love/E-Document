@@ -56,7 +56,7 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
                 o.name
             )
             from Session s
-            join PersonalData pd on pd.session.id = s.id
+            left join PersonalData pd on pd.session.id = s.id
             join Organization o on s.organization.id = o.id
             where 
                 (:iin is null or pd.iin = :iin) and
