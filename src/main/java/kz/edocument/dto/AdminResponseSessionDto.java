@@ -7,6 +7,7 @@ import lombok.Builder;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.TimeZone;
 
@@ -40,7 +41,7 @@ public class AdminResponseSessionDto {
                                    String organizationName) {
         this.sessionId = sessionId;
         this.userId = userId;
-        this.createdAt = createdAt.atOffset(ZoneOffset.of("Asia/Almaty"));
+        this.createdAt = createdAt.atZone(ZoneId.of("Asia/Almaty")).toOffsetDateTime();
         this.status = status;
         this.sessionIdVerigram = sessionIdVerigram;
         this.iin = iin;
