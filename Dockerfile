@@ -6,14 +6,13 @@ COPY .mvn/ .mvn
 COPY mvnw pom.xml ./
 RUN chmod +x ./mvnw
 
-ARG APP_YML=./src/main/resources/application.yaml
-RUN echo "$APP_YML" > .env
-
 COPY ./src ./src
 
 RUN cat src/main/resources/application.yaml
-COPY ${APP_YAML} /opt/app/application.yaml
 
+ARG APP_YML=./src/main/resources/application.yaml
+COPY ${APP_YAML} /opt/app/application.yaml
+RUN echo "$APP_YML" > .env
 
 RUN ./mvnw test
 RUN ./mvnw clean install
@@ -22,6 +21,6 @@ FROM amazoncorretto:21
 
 WORKDIR /opt/app
 COPY --from=builder /opt/app/target/*.jar /opt/app/*.jar
-COPY --from=builder /opt/app/application.yaml /opt/app/application.yaml
+COPY --from=builder /opt/app/application.yaml .
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/opt/app/*.jar"]
