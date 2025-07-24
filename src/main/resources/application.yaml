@@ -58,7 +58,7 @@ report:
     smtp:
       host: ${REPORT_EMAIL_SMTP_HOST}
       port: ${REPORT_EMAIL_SMTP_PORT}
-      ssl: ${REPORT_EMAIL_SMTP_HOST}
+      ssl: ${REPORT_EMAIL_SMTP_SSL}
       username: ${REPORT_EMAIL_SMTP_USERNAME}
       password: ${REPORT_EMAIL_SMTP_PASSWORD}
   monthly:
