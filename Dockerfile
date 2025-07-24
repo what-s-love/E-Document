@@ -12,6 +12,8 @@ RUN echo "$APP_YML" > .env
 COPY ./src ./src
 
 RUN cat src/main/resources/application.yaml
+ARG APP_YAML=./src/main/resources/application.yaml
+COPY ${APP_YAML} /opt/app/application.yaml
 
 
 RUN ./mvnw test
