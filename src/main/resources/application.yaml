@@ -52,3 +52,20 @@ management:
   endpoint:
     health:
       show-details: never
+report:
+  email:
+    from: ${REPORT_EMAIL_FROM}
+    smtp:
+      host: ${REPORT_EMAIL_SMTP_HOST}
+      port: ${REPORT_EMAIL_SMTP_PORT}
+      ssl: ${REPORT_EMAIL_SMTP_SSL}
+      username: ${REPORT_EMAIL_SMTP_USERNAME}
+      password: ${REPORT_EMAIL_SMTP_PASSWORD}
+  monthly:
+    cron: 0 0 13 * * *
+    email-to: 2303@313.kz, barabanabanan@gmail.com
+    org:
+      fonbet:
+        id: ${ORG_FONBET_ID}
+        name: ${ORG_FONBET_NAME}
+        enable: true
