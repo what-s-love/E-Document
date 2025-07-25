@@ -38,6 +38,7 @@ public class MonthlyReportScheduler {
 
     @Scheduled(cron = "${report.monthly.cron}", zone = "Asia/Almaty")
     public void generateAndSendMonthlyReport() {
+        log.info("Monthly report started to generate");
         Mono.fromCallable(XSSFWorkbook::new)
                 .flatMap(workbook ->
                         Flux.fromIterable(converters)

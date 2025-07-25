@@ -19,24 +19,24 @@ import java.util.concurrent.Callable;
 @Component
 @ConditionalOnProperty(name = "report.monthly.org.fonbet.enable", havingValue = "true")
 public class FonbetMonthlyReportConverter extends AbstractMonthlyReportConverter<FonbetMonthlyReportItem> {
+
     private static final String SQL = """
             select 
-                s.id,
-                s.userId,
-                s.createdAt,
+                s.id as "sessionId",
+                s.user_id as "userId",
+                s.created_at as "createdAt",
                 s.status,
-                pd.sessionIdVerigram,
+                pd.session_id_verigram as "sessionIdVerigram",
                 pd.iin,
-                pd.docType,
-                o.name
-            )
-            from Session s
-            left join PersonalData pd on pd.session.id = s.id
-            join Organization o on s.organization.id = o.id
-            where o.id = :fonbetOrgId
-            AND v.created_at >= date_trunc('month', now() - interval '1 month', 'UTC-05')
-            AND v.created_at < date_trunc('month', now(), 'UTC-05')
-            order by s.createdAt desc
+                pd.doc_type as "docType",
+                o.name as "organizationName"
+            from sessions s
+            left join personal_data pd on pd.session_id = s.id
+            join organizations o on s.organization_id = o.id
+            where s.organization_id = :fonbetOrgId
+            AND s.created_at >= date_trunc('month', now() - interval '1 month', 'UTC-05')
+            AND s.created_at < date_trunc('month', now(), 'UTC-05')
+            order by s.created_at desc
             """;
 
     private final EntityManager entityManager;
@@ -46,8 +46,8 @@ public class FonbetMonthlyReportConverter extends AbstractMonthlyReportConverter
     private final String fonbetOrgName;
 
     public FonbetMonthlyReportConverter(EntityManager entityManager,
-                                        @Value("${report.monthly.org.fonbet.id}")Long fonbetOrgId,
-                                        @Value("${report.monthly.org.fonbet.name}")String fonbetOrgName) {
+                                        @Value("${report.monthly.org.fonbet.id}") Long fonbetOrgId,
+                                        @Value("${report.monthly.org.fonbet.name}") String fonbetOrgName) {
         this.entityManager = entityManager;
         this.fonbetOrgId = fonbetOrgId;
         this.fonbetOrgName = fonbetOrgName;
@@ -62,8 +62,8 @@ public class FonbetMonthlyReportConverter extends AbstractMonthlyReportConverter
     protected List<ColumnDescriptor> getColumns() {
         return List.of(
                 new ColumnDescriptor("Session ID", item -> String.valueOf(item.sessionId())),
-                new ColumnDescriptor("User ID", FonbetMonthlyReportItem::userId),
-                new ColumnDescriptor("Created at", item -> item.createdAt() == null ? null : String.valueOf(item.createdAt().atZoneSameInstant(ZoneId.of("Asia/Almaty")).toOffsetDateTime())),
+                new ColumnDescriptor("User ID", item -> String.valueOf(item.userId())),
+                new ColumnDescriptor("Created at", item -> item.createdAt() == null ? null : String.valueOf(item.createdAt().toLocalDateTime().atZone(ZoneId.of("Asia/Almaty")))),
                 new ColumnDescriptor("Status", FonbetMonthlyReportItem::status),
                 new ColumnDescriptor("Verigram Session ID", FonbetMonthlyReportItem::sessionIdVerigram),
                 new ColumnDescriptor("Document type", FonbetMonthlyReportItem::docType),
@@ -94,7 +94,8 @@ public class FonbetMonthlyReportConverter extends AbstractMonthlyReportConverter
                         throw new RuntimeException(e);
                     }
                 })
-                .subscribeOn(Schedulers.boundedElastic());    }
+                .subscribeOn(Schedulers.boundedElastic());
+    }
 }
 
 
