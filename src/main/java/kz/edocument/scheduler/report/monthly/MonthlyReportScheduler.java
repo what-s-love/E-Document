@@ -1,6 +1,5 @@
 package kz.edocument.scheduler.report.monthly;
 
-import jakarta.annotation.PostConstruct;
 import kz.edocument.email.EmailReportSender;
 import kz.edocument.scheduler.report.monthly.converter.MonthlyReportConverter;
 import lombok.extern.slf4j.Slf4j;

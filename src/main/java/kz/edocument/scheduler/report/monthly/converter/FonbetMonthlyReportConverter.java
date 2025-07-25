@@ -1,6 +1,5 @@
 package kz.edocument.scheduler.report.monthly.converter;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.persistence.EntityManager;
 import kz.edocument.scheduler.report.monthly.item.FonbetMonthlyReportItem;
 import lombok.extern.slf4j.Slf4j;
@@ -47,8 +46,8 @@ public class FonbetMonthlyReportConverter extends AbstractMonthlyReportConverter
     private final String fonbetOrgName;
 
     public FonbetMonthlyReportConverter(EntityManager entityManager,
-                                        @Value("${report.monthly.org.fonbet.id}")Long fonbetOrgId,
-                                        @Value("${report.monthly.org.fonbet.name}")String fonbetOrgName) {
+                                        @Value("${report.monthly.org.fonbet.id}") Long fonbetOrgId,
+                                        @Value("${report.monthly.org.fonbet.name}") String fonbetOrgName) {
         this.entityManager = entityManager;
         this.fonbetOrgId = fonbetOrgId;
         this.fonbetOrgName = fonbetOrgName;
@@ -95,7 +94,8 @@ public class FonbetMonthlyReportConverter extends AbstractMonthlyReportConverter
                         throw new RuntimeException(e);
                     }
                 })
-                .subscribeOn(Schedulers.boundedElastic());    }
+                .subscribeOn(Schedulers.boundedElastic());
+    }
 }
 
 
