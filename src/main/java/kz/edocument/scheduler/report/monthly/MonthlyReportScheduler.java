@@ -1,5 +1,6 @@
 package kz.edocument.scheduler.report.monthly;
 
+import jakarta.annotation.PostConstruct;
 import kz.edocument.email.EmailReportSender;
 import kz.edocument.scheduler.report.monthly.converter.MonthlyReportConverter;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +39,7 @@ public class MonthlyReportScheduler {
 
     @Scheduled(cron = "${report.monthly.cron}", zone = "Asia/Almaty")
     public void generateAndSendMonthlyReport() {
+        log.info("Monthly report started to generate");
         Mono.fromCallable(XSSFWorkbook::new)
                 .flatMap(workbook ->
                         Flux.fromIterable(converters)

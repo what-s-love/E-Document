@@ -1,11 +1,12 @@
 package kz.edocument.scheduler.report.monthly.item;
 
-import java.time.OffsetDateTime;
+import java.sql.Timestamp;
+import java.time.Instant;
 
 public record FonbetMonthlyReportItem(
         Long sessionId,
-        String userId,
-        OffsetDateTime createdAt,
+        Long userId,
+        Timestamp createdAt,
         String status,
         String sessionIdVerigram,
         String iin,
