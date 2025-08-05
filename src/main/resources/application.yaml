@@ -62,7 +62,7 @@ report:
       username: ${REPORT_EMAIL_SMTP_USERNAME}
       password: ${REPORT_EMAIL_SMTP_PASSWORD}
   monthly:
-    cron: 0 0 9 1 * *
+    cron: 0 0 9 6 * *
     email-to: 2303@313.kz, barabanabanan@gmail.com
     org:
       fonbet:
